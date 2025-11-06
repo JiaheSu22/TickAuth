@@ -1,10 +1,5 @@
 [
   {
-    "symbol": "sys.symbol.person_shield",
-    "title": "身份认证",
-    "content": "开启后，进入应用前进行身份认证"
-  },
-  {
     "symbol": "sys.symbol.list_letter",
     "title": "按字母排序",
     "content": "开启后，验证码将按照名称首字母排序"

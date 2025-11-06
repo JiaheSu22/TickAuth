@@ -49,18 +49,6 @@
       "value": "Disagree"
     },
     {
-      "name": "UserAuth_title",
-      "value": "Please complete identity verification"
-    },
-    {
-      "name": "UserAuthView_button",
-      "value": "Authenticate to enter."
-    },
-    {
-      "name": "Title_SteamPage",
-      "value": "Steam"
-    },
-    {
       "name": "Title_Settings",
       "value": "Settings"
     }

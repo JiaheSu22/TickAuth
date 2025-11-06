@@ -8,7 +8,6 @@
   "dependencies": {
     "utils": "file:../../common/utils",
     "totp": "file:../../common/totp",
-    "uicomponent": "file:../../common/uicomponent",
-    "steam": "file:../steam"
+    "uicomponent": "file:../../common/uicomponent"
   }
 }
