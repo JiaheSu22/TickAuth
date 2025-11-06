@@ -1,20 +1,5 @@
 {
   "app": {
-    "signingConfigs": [
-      {
-        "name": "default",
-        "type": "HarmonyOS",
-        "material": {
-          "certpath": "C:\\Users\\conra\\.ohos\\config\\default_TickAuth_qOPjDg_RL7HRCNyenzXbb7YwG6HO43KlOThv1max8FA=.cer",
-          "storePassword": "0000001B8A9E2A7E6BC5512B20F909E8871D3D88937BBAA68B4340B348A31F7991C27C44F48A2C59212AB5",
-          "keyAlias": "debugKey",
-          "keyPassword": "0000001B17B2F8DB94BF7FD477C63E2505CDFC56CCD210BFB78EF0C5B798C6912DFAE895470575310EC0AE",
-          "profile": "C:\\Users\\conra\\.ohos\\config\\default_TickAuth_qOPjDg_RL7HRCNyenzXbb7YwG6HO43KlOThv1max8FA=.p7b",
-          "signAlg": "SHA256withECDSA",
-          "storeFile": "C:\\Users\\conra\\.ohos\\config\\default_TickAuth_qOPjDg_RL7HRCNyenzXbb7YwG6HO43KlOThv1max8FA=.p12"
-        }
-      }
-    ],
     "products": [
       {
         "name": "default",

@@ -30,17 +30,16 @@ async function generateSymKeyByData(symKeyData: Uint8Array) {
   return symKey;
 }
 
-export async function GenerateHMAC(secret: ArrayBuffer, message: ArrayBuffer, macAlgName: string) {
+export async function GenerateHMAC(secret: Uint8Array, message: Uint8Array, macAlgName: string): Promise<Uint8Array> {
   hilog.info(Constants.DOMAIN, TAG, "GenerateHMAC Start")
 
-  let keyData = new Uint8Array(secret);
-  let key = await generateSymKeyByData(keyData);
+  let key = await generateSymKeyByData(secret);
   hilog.debug(Constants.DOMAIN, TAG, "GenerateSymKey Succeed")
 
   let mac = cryptoFramework.createMac(macAlgName);
   await mac.init(key);
   hilog.debug(Constants.DOMAIN, TAG, "Mac Init Succeed")
-  await mac.update({ data: new Uint8Array(message) });
+  await mac.update({ data: message });
   hilog.debug(Constants.DOMAIN, TAG, "Mac Crypto Succeed")
   let macResult = await mac.doFinal();
   hilog.info(Constants.DOMAIN, TAG, "GenerateHMAC Succeed")
