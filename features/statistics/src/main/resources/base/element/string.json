@@ -1,0 +1,61 @@
+{
+  "string": [
+    {
+      "name": "statistics_title",
+      "value": "统计"
+    },
+    {
+      "name": "statistics_overview",
+      "value": "统计概览"
+    },
+    {
+      "name": "statistics_total_copies",
+      "value": "总复制次数"
+    },
+    {
+      "name": "statistics_code_count",
+      "value": "验证码数量"
+    },
+    {
+      "name": "statistics_bar_chart",
+      "value": "柱状图"
+    },
+    {
+      "name": "statistics_pie_chart",
+      "value": "饼图"
+    },
+    {
+      "name": "statistics_copy_count",
+      "value": "复制次数统计"
+    },
+    {
+      "name": "statistics_copy_ratio",
+      "value": "复制次数占比"
+    },
+    {
+      "name": "statistics_no_data",
+      "value": "暂无统计数据"
+    },
+    {
+      "name": "statistics_detail",
+      "value": "详细数据"
+    },
+    {
+      "name": "statistics_copy_times",
+      "value": "复制 {count} 次"
+    },
+    {
+      "name": "statistics_export",
+      "value": "导出统计数据"
+    },
+    {
+      "name": "statistics_export_success",
+      "value": "统计数据已导出"
+    },
+    {
+      "name": "statistics_export_failed",
+      "value": "导出失败"
+    }
+  ]
+}
+

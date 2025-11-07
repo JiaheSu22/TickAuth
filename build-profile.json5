@@ -54,6 +54,10 @@
       srcPath: "./features/settings",
     },
     {
+      name: "statistics",
+      srcPath: "./features/statistics",
+    },
+    {
       name: "uicomponent",
       srcPath: "./common/uicomponent",
     },

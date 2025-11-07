@@ -12,6 +12,7 @@ import { preferences } from '@kit.ArkData';
 import { CustomDialog_disclaimer } from '../uicomponent/Disclaimer'
 import { HomePage, NoKeyInJSON } from "homepage"
 import { Settings } from "settings"
+import { Statistics } from "statistics"
 import { WriteToJson, Logger, Preference, CatchSecretByScan, ISecretItem } from "utils"
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Constants } from '../common/Constants';
@@ -155,14 +156,16 @@ const logger = new Logger(getContext(this))
   private preferences = new Preference(this.context, "Preferences")
 
   // 标题栏
-  // 标题栏构建器：根据当前 Tab 展示“首页/设置”标题。
+  // 标题栏构建器：根据当前 Tab 展示"首页/设置/统计"标题。
   @Builder
   Title() {
     Row() {
       if (this.currentIndex === 0) {
         Text($r('app.string.Title')).fontSize(24).fontWeight(FontWeight.Bold)
-      } else {
+      } else if (this.currentIndex === 1) {
         Text($r("app.string.Title_Settings")).fontSize(24).fontWeight(FontWeight.Bold)
+      } else {
+        Text("统计").fontSize(24).fontWeight(FontWeight.Bold)
       }
     }
     .width("30%")
@@ -255,8 +258,9 @@ const logger = new Logger(getContext(this))
             logger.info(Constants.DOMAIN, TAG, "The SECRET(%{public}s) has been added", this.alias);
           }
         } catch (e) {
+          const errorMessage = e instanceof Error ? e.message : String(e);
           promptAction.showToast({
-            message: `错误：${e.message} (${TAG})`,
+            message: `错误：${errorMessage} (${TAG})`,
             duration: 2000
           });
           logger.error(Constants.DOMAIN, TAG, "ADD button: %{public}s", String(e));
@@ -331,6 +335,12 @@ const logger = new Logger(getContext(this))
         }
         .tabBar(this.tabBuilder(1, $r('sys.symbol.gearshape_fill'), $r('sys.symbol.gearshape')))
           .backgroundColor($r('app.color.background'));
+
+        TabContent() {
+          Statistics({ refresh: this.refresh, onForeground: this.onForeground });
+        }
+        .tabBar(this.tabBuilder(2, $r('sys.symbol.doc_text_fill'), $r('sys.symbol.doc_text')))
+          .backgroundColor($r('app.color.background'));
       }
       .scrollable(false)
         .vertical(false)
@@ -341,6 +351,14 @@ const logger = new Logger(getContext(this))
         .backgroundColor($r('app.color.tabBar'))
         .onChange((index: number) => {
           this.currentIndex = index;
+          // 切换到统计Tab时刷新数据
+          if (index === 2) {
+            this.refresh = true;
+            // 延迟重置，确保StatisticsView能够检测到变化
+            setTimeout(() => {
+              this.refresh = false;
+            }, 100);
+          }
         });
     }
     .mode(NavigationMode.Auto)

@@ -1,7 +1,7 @@
 import { fileIo as fs } from "@kit.CoreFileKit"
 import { SecretClass, WaitDeleteItemParam } from "../model/TOTPModel"
 import { BusinessError, pasteboard } from "@kit.BasicServicesKit";
-import { Logger, Preference, ISecretItem, WriteToJson } from "utils"
+import { Logger, Preference, ISecretItem, WriteToJson, StatisticsStorage } from "utils"
 import { GenerateTOTP, GetTOTPTimeInfo } from "totp"
 import { Constants } from "../common/Constants";
 import { hilog } from "@kit.PerformanceAnalysisKit";
@@ -28,6 +28,7 @@ export struct TOTP {
 
   private writeToJson = new WriteToJson(getContext(this).filesDir + Constants.SECRET_FILE_DIR)
   private preferences = new Preference(getContext(this), "Preferences");
+  private statisticsStorage = new StatisticsStorage(getContext(this).filesDir + "/statistics.json");
   private oldPined: Array<string> = [];
   private deleteAlias: string = "";
   private oldDeleteItem: Array<WaitDeleteItemParam> = []
@@ -364,6 +365,7 @@ struct TOTPItem {
 
   private gradientColor: LinearGradient = new LinearGradient([{ color: $r('app.color.TOTPView_ListItem_Progress_end'), offset: 0.2 },
                                                               { color: $r('app.color.TOTPView_ListItem_Progress_start'), offset: 1.0 }])
+  private statisticsStorage = new StatisticsStorage(getContext(this).filesDir + "/statistics.json");
 
   private generateTOTP() {
     GenerateTOTP(this.totpItem.secret, this.totpItem.digit, this.totpItem.timeStep, this.totpItem.algorithm).then((result) => {
@@ -438,6 +440,13 @@ struct TOTPItem {
     .onClick(async () => {
       await pasteboard.getSystemPasteboard()
         .setData(pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, this.code));
+
+      // 记录统计
+      try {
+        await this.statisticsStorage.recordCopy(this.totpItem.alias);
+      } catch (e) {
+        hilog.warn(Constants.DOMAIN, TAG, "Failed to record copy statistics: %{public}s", String(e));
+      }
 
       promptAction.showToast({
         message: `验证码（${this.totpItem.alias}）已复制`,

@@ -10,7 +10,7 @@
     "totp": "file:../../common/totp",
     "homepage": "file:../../features/homepage",
     "settings": "file:../../features/settings",
-    "uicomponent": "file:../../common/uicomponent",
-    
+    "statistics": "file:../../features/statistics",
+    "uicomponent": "file:../../common/uicomponent"
   }
 }

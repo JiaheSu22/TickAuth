@@ -1,0 +1,12 @@
+{
+  "name": "statistics",
+  "version": "1.0.0",
+  "description": "Statistics module for TickAuth",
+  "main": "Index.ets",
+  "author": "Yang He",
+  "license": "GPL-3.0",
+  "dependencies": {
+    "utils": "file:../../common/utils"
+  }
+}
+

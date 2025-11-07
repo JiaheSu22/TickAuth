@@ -17,3 +17,5 @@ export { Logger } from './src/main/ets/pages/Logger'
 export { Preference } from './src/main/ets/pages/Preference'
 
 export { CatchSecretByScan } from './src/main/ets/pages/CatchSecretByScan'
+
+export { StatisticsStorage, ICopyStat } from './src/main/ets/pages/StatisticsStorage'
