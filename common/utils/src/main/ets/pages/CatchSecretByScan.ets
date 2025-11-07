@@ -1,3 +1,11 @@
+/*
+  文件说明：
+  扫码解析工具。调用 ScanKit 打开扫码界面，读取二维码/条形码原始内容，
+  并将 otpauth URL 或原始密钥解析为结构化参数，返回给上层用于新增密钥。
+  使用组件：@kit.ScanKit、hilog 日志、自定义 Logger、ProcessSecret。
+  生命周期：纯方法工具，无 UI 生命周期；异常向上抛出由调用方处理。
+*/
+
 import { scanBarcode, scanCore } from "@kit.ScanKit";
 import { Logger } from "./Logger";
 import { ProcessSecret, ISecretParams } from "./ProcessSecret"
@@ -7,11 +15,15 @@ import { hilog } from "@kit.PerformanceAnalysisKit";
 const logger = new Logger(getContext(this))
 const TAG: string = "CatchSecretByScan"
 
+// 扫码结果结构：raw 为原始字符串，SecretParams 为解析后的 otpauth 参数
 interface IScanParam {
   raw: string;
   SecretParams: ISecretParams;
 }
 
+// 拉起扫码能力并解析 otpauth 参数：
+// - 依赖 ScanKit，允许相册、支持多种码型
+// - 返回原始文本与结构化参数，供上层写入/编辑
 export async function CatchSecretByScan(context: Context): Promise<IScanParam> {
   hilog.info(Constants.DOMAIN, TAG, "CatchSecretByScan Start")
 

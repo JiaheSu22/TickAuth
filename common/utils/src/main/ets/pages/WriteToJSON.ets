@@ -1,3 +1,11 @@
+/*
+  文件说明：
+  JSON 存储工具，负责在应用私有目录（filesDir）读写密钥列表（secret.json）。
+  提供写入/追加/编辑/删除/存在性判断等方法，所有操作均以数组为单位存储。
+  使用组件：@kit.CoreFileKit（文件 IO）、ArkTS JSON、hilog 日志。
+  生命周期：纯工具类，无 UI 生命周期。
+*/
+
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { JSON } from "@kit.ArkTS"
 import { Logger } from './Logger';
@@ -7,6 +15,7 @@ import { Constants } from '../common/Constants';
 const TAG: string = "WriteToJson";
 const logger = new Logger(getContext(this))
 
+// 密钥条目数据结构：与存储文件 secret.json 的元素一一对应
 export interface ISecretItem {
   type: string;
   alias: string;
@@ -17,13 +26,16 @@ export interface ISecretItem {
   raw: string;
 }
 
+// JSON 存储工具：负责在应用私有目录中读写密钥列表
 export class WriteToJson {
   private filePath: string;
 
+  // 构造：传入完整文件路径（如 context.filesDir + "/secret.json"）
   constructor(filePath: string) {
     this.filePath = filePath;
   }
 
+  // 读取 JSON 文件：返回密钥数组；不存在或为空时返回空数组
   private async readJsonFile(): Promise<ISecretItem[]> {
     let dataArray: ISecretItem[] = [];
 
@@ -43,6 +55,7 @@ export class WriteToJson {
     return dataArray;
   }
 
+  // 写入 JSON 文件：以 TRUNC 方式覆盖存储，确保一致性
   private async writeJsonFile(dataArray: ISecretItem[]): Promise<void> {
     const fd = (
       await fs.open(this.filePath, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC)
@@ -51,6 +64,7 @@ export class WriteToJson {
     fs.close(fd)
   }
 
+  // 写入/更新单个条目：按 alias 去重；存在则覆盖，不存在则追加
   async write(newItem: ISecretItem): Promise<void> {
     hilog.info(Constants.DOMAIN, TAG, "Write mode start");
 
@@ -79,6 +93,7 @@ export class WriteToJson {
     }
   }
 
+  // 追加多个条目：入参为 JSON 数组字符串；按 alias 去重
   async append(jsonString: string): Promise<void> {
     hilog.info(Constants.DOMAIN, TAG, "Append mode start");
 
@@ -115,6 +130,7 @@ export class WriteToJson {
     }
   }
 
+  // 编辑条目：要求 oldItem 与现存数据完全一致以避免误修改
   async edit(oldItem: ISecretItem, newItem: ISecretItem): Promise<void> {
     hilog.info(Constants.DOMAIN, TAG, "Edit mode start");
 
@@ -147,6 +163,7 @@ export class WriteToJson {
     }
   }
 
+  // 删除条目：按 alias 过滤并重写文件；返回是否仍有剩余条目
   async remove(alias: string): Promise<boolean> {
     hilog.info(Constants.DOMAIN, TAG, "Remove mode start");
 
@@ -177,6 +194,7 @@ export class WriteToJson {
     }
   }
 
+  // 是否存在至少一个条目：用于首页决定展示空态或列表
   async hasSecret(): Promise<boolean> {
     hilog.info(Constants.DOMAIN, TAG, "HasSecret mode start");
 
@@ -203,6 +221,7 @@ export class WriteToJson {
     }
   }
 
+  // 是否存在匹配的条目：可按别名与类型任意组合查询
   async isExist(alias?: string, type?: string): Promise<boolean> {
     if (!alias && !type) {
       throw new Error("At least one of 'alias' or 'type' must be provided.");

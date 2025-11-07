@@ -1,14 +1,24 @@
+/*
+  文件说明：
+  自定义免责声明弹窗组件。首次进入时提示用户阅读软件声明与隐私链接，
+  用户可“同意并继续”或“不同意并退出”。
+  使用组件：@CustomDialog、Button、List/ListItem、Hyperlink、hilog。
+  生命周期：由外层控制器打开/关闭，对话框内通过回调 confirm/cancel 通知外层。
+*/
+
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Constants } from '../common/Constants';
 
 const TAG: string = "CustomDialog_disclaimer";
 
+// 自定义免责声明对话框：首次进入时提示用户阅读并确认
 @CustomDialog
 export struct CustomDialog_disclaimer {
   controller: CustomDialogController = new CustomDialogController({ builder: ''});
   cancel: Function = () => {};
   confirm: Function = () => {};
 
+  // 构建：标题 + 列表正文 + 链接 + 按钮区（同意/不同意）
   build() {
     Column() {
       Text($r('app.string.Disclaimer_title'))
@@ -90,6 +100,7 @@ export struct CustomDialog_disclaimer {
   }
 }
 
+// 扩展 Text 的统一样式：用于声明文本的统一排版
 @Extend(Text)
 function ListItem_attribute() {
   .fontSize($r('app.float.Disclaimer_content'))

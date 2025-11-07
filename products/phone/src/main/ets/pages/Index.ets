@@ -1,3 +1,11 @@
+/*
+  文件说明：
+  本文件定义应用的入口页面组件（@Entry）。该组件是整个 ArkUI 界面的单根容器，
+  使用 Navigation + Tabs 组织“首页/设置”等页面，并管理新增密钥的入口（扫码/手动）。
+  主要使用组件：Navigation、Tabs、CustomDialog、Preference（偏好）、hilog（日志）。
+  生命周期：onPageShow/onPageHide 控制前后台状态；build 返回单一根容器满足编译要求。
+*/
+
 import { common } from '@kit.AbilityKit';
 import { promptAction, SelectDialog, SymbolGlyphModifier } from '@kit.ArkUI';
 import { preferences } from '@kit.ArkData';
@@ -13,6 +21,8 @@ import { CustomDialog_editSecret } from "uicomponent"
 const TAG: string = "Index"
 const logger = new Logger(getContext(this))
 
+// 入口页面组件：作为应用的根界面容器，内部使用 Navigation + Tabs 构建底部导航。
+// 生命周期：由 ArkUI 框架创建；本组件作为 @Entry 将承载应用的单根 UI 树。
 @Entry
 @Component
   struct Index {
@@ -33,6 +43,7 @@ const logger = new Logger(getContext(this))
 
 
   // 弹窗控制器
+  // 新增验证码入口的选择弹窗（扫码或手动输入）。
   dialogControllerList: CustomDialogController = new CustomDialogController({
     builder: SelectDialog({
       title: '请选择一种添加方式',
@@ -144,6 +155,7 @@ const logger = new Logger(getContext(this))
   private preferences = new Preference(this.context, "Preferences")
 
   // 标题栏
+  // 标题栏构建器：根据当前 Tab 展示“首页/设置”标题。
   @Builder
   Title() {
     Row() {
@@ -159,6 +171,7 @@ const logger = new Logger(getContext(this))
       .justifyContent(FlexAlign.Start)
   }
 
+  // 标题栏右侧操作区：在首页 Tab 显示“+”按钮，打开新增方式弹窗。
   @Builder
   TitleMenuItem() {
     Row() {
@@ -184,6 +197,7 @@ const logger = new Logger(getContext(this))
   // 导航栏
   private tabsController: TabsController = new TabsController()
 
+  // 返回“手动输入”方式的 Sheet 选项：点击后打开新增弹窗。
   private addTOTPKeyByInput(): SheetInfo {
     return {
       title: '手动输入 TOTP 验证码参数',
@@ -193,6 +207,7 @@ const logger = new Logger(getContext(this))
     };
   }
 
+  // 返回“扫码添加”方式的 Sheet 选项：点击后拉起扫码，解析 otpauth 参数并进入编辑。
   private addTOTPKeyByScan(): SheetInfo {
     return {
       title: '扫码添加',
@@ -250,6 +265,7 @@ const logger = new Logger(getContext(this))
     };
   }
 
+  // Tab 图标构建器：统一用 SymbolGlyph，selected 与 normal 资源由调用方传入。
   @Builder tabBuilder(targetIndex: number, selectedIcon: Resource, normalIcon: Resource, title?: Resource) {
     Column() {
       SymbolGlyph(this.currentIndex === targetIndex ? selectedIcon : normalIcon)
@@ -264,6 +280,9 @@ const logger = new Logger(getContext(this))
   }
 
   // 生命周期函数
+  // 页面显示生命周期：
+  // - 确认是否需要展示免责声明
+  // - 读取密钥是否存在以决定首页展示
   async onPageShow(): Promise<void> {
     this.onForeground = true;
 
@@ -287,10 +306,12 @@ const logger = new Logger(getContext(this))
 
   }
 
+  // 页面隐藏生命周期：标记前后台状态，便于首页刷新逻辑使用。
   onPageHide(): void {
     this.onForeground = false;
   }
 
+  // 单根容器构建：Navigation + Tabs。满足 ArkTS 编译器对 @Entry 的单根要求。
   build() {
     Navigation(this.pathStack) {
       Tabs({ barPosition: BarPosition.End, index: this.currentIndex, controller: this.tabsController }) {

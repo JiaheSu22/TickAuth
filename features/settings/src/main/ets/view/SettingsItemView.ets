@@ -1,3 +1,11 @@
+/*
+  文件说明：
+  设置页主视图。启动时从 rawfile/settings.json 读取设置项，渲染为列表。
+  支持“按字母排序”开关（偏好持久化）与“导入和导出/关于”等跳转项。
+  使用组件：List/ForEach、Preference、Navigation 路由（pushPath）。
+  生命周期：aboutToAppear 时加载配置；交互通过 onClick/onChange 控制。
+*/
+
 import { bufferToString, Logger, Preference } from "utils";
 import { Constants } from "../common/Constants";
 import { SettingsItemClass } from "../model/SettingsItemModel"
@@ -7,6 +15,7 @@ import { promptAction } from "@kit.ArkUI";
 const TAG: string = "SettingsItemView";
 const logger = new Logger(getContext(this))
 
+// 设置页主视图：从 rawfile/settings.json 加载设置项并渲染列表
 @Component
 export struct SettingsItemView {
   @Consume("pathStack") pathStack: NavPathStack;
@@ -20,6 +29,7 @@ export struct SettingsItemView {
     }
   }
 
+  // 读取原始配置文件 settings.json，并反序列化为 SettingsItem 列表
   async GetSettingsItemFromJson() {
     hilog.info(Constants.DOMAIN, TAG, "GetSettingsItemFromJson Start")
 
@@ -28,6 +38,7 @@ export struct SettingsItemView {
     })
   }
 
+  // 构建设置列表：点击“导入和导出/关于”进行页面跳转
   build() {
     Column() {
       List({ space: Constants.SETTINGSITEM_LIST_SPACE }) {
@@ -71,6 +82,7 @@ export struct SettingsItemView {
   }
 }
 
+// 单个设置项组件：根据 title 决定是开关还是跳转项
 @Component
 struct SettingsItem {
   @Prop settingsItem: SettingsItemClass;
@@ -79,6 +91,7 @@ struct SettingsItem {
 
   private preferences = new Preference(getContext(this), "Preferences")
 
+  // 生命周期：渲染前读取偏好，初始化开关状态
   aboutToAppear(): void {
     if (this.settingsItem.title === "按字母排序") {
       this.preferences.get(this.settingsItem.title, true).then((value) => {
@@ -91,6 +104,7 @@ struct SettingsItem {
     }
   }
 
+  // 构建：左侧图标 + 标题/内容 + 右侧为开关或跳转箭头
   build() {
     Row() {
       SymbolGlyph($r(this.settingsItem.symbol))
@@ -141,6 +155,9 @@ struct SettingsItem {
   }
 
   @Builder
+  // 开关组件：
+  // - 写入 Preferences，实现持久化
+  // - 变更时提示需要重启以生效（与首页排序逻辑解耦）
   Toggle() {
     Toggle({ type: ToggleType.Switch, isOn: this.isOn })
       .onClick(() => {
@@ -175,6 +192,7 @@ struct SettingsItem {
   }
 
   @Builder
+  // 跳转箭头（只读项），用于“导入和导出 / 关于”
   SwitchPage() {
     Blank()
 

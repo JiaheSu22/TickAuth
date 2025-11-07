@@ -1,3 +1,11 @@
+/*
+  文件说明：
+  空态页：当应用内尚无任何密钥数据时展示。提供“扫码添加/手动输入”两种新增方式，
+  并通过弹窗组件完成别名与参数填写，最终写入 JSON 存储。
+  使用组件：Row/Column、Image、Text、CustomDialog、SelectDialog、Preference/WriteToJson、ScanKit。
+  生命周期：主要由弹窗的 onWillDismiss 与页面状态 isConfirm/CustomDialog_editTOTPItemIsClosed 协作控制流程。
+*/
+
 import { Constants } from "../common/Constants";
 import { hilog } from "@kit.PerformanceAnalysisKit";
 import { Logger, WriteToJson, CatchSecretByScan } from "utils";
@@ -8,6 +16,7 @@ import { promptAction, SelectDialog } from "@kit.ArkUI";
 const TAG: string = "NoKeyInJSON"
 const logger = new Logger(getContext(this))
 
+// 空态页面：当无任何密钥时展示，引导用户扫码或手动新增
 @Component
 export struct NoKeyInJSON {
   @State alias: string = "";
@@ -21,6 +30,7 @@ export struct NoKeyInJSON {
   @State CustomDialog_editTOTPItemIsClosed: boolean = false;
   @Consume("pathStack") pathStack: NavPathStack;
 
+  // 选择新增方式的列表（扫码 / 手动输入）
   dialogControllerList: CustomDialogController = new CustomDialogController({
     builder: SelectDialog({
       title: '请选择一种添加方式',
@@ -111,6 +121,7 @@ export struct NoKeyInJSON {
     })
   })
 
+  // 手动新增 TOTP 的弹窗控制器：确认后在上层写入 JSON 并刷新首页
   newTOTPItem: CustomDialogController = new CustomDialogController({
     builder: CustomDialog_editSecret(
       {
@@ -146,6 +157,7 @@ export struct NoKeyInJSON {
   private context = getContext(this) as common.UIAbilityContext;
   private writeToJson = new WriteToJson(this.context.filesDir + Constants.SECRET_FILE_DIR)
 
+  // 编辑别名弹窗：供扫码解析后填写别名并确认写入
   editTOTPItem: CustomDialogController = new CustomDialogController({
     builder: CustomDialog_editSecret(
       {
@@ -174,6 +186,7 @@ export struct NoKeyInJSON {
     customStyle: true,
   });
 
+  // 构建：中央大图 + 引导文案；点击大图打开新增方式选择
   build() {
     Row() {
       Column() {
