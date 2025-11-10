@@ -13,6 +13,7 @@ import { common } from '@kit.AbilityKit';
 import { picker } from '@kit.CoreFileKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { BusinessError } from '@kit.BasicServicesKit';
+import { ChartCanvas } from '../components/ChartCanvas';
 
 const TAG: string = "StatisticsView";
 const logger = new Logger(getContext(this))
@@ -24,18 +25,12 @@ export struct StatisticsView {
   @State statisticsList: Array<ICopyStat> = [];
   @State totalCopyCount: number = 0;
   @State totalAccountCount: number = 0; // 所有账户数量
-  @State selectedChartType: string = "bar"; // "bar" 或 "pie"
   @State maxCount: number = 0; // 用于图表缩放
 
   private context = getContext(this) as common.UIAbilityContext;
   private statisticsStorage = new StatisticsStorage(this.context.filesDir + "/statistics.json");
   private writeToJson = new WriteToJson(this.context.filesDir + "/secret.json");
   private jumpToApp = new JumpToApp(this.context);
-
-  aboutToAppear(): void {
-    // 每次进入统计页面时都刷新数据
-    this.loadStatistics();
-  }
 
   // 监听刷新和前台状态变化
   async aboutToUpdate(): Promise<void> {
@@ -147,16 +142,9 @@ export struct StatisticsView {
         // 统计概览卡片
         this.buildOverviewCard()
 
-        // 图表切换按钮
-        this.buildChartToggle()
-
         // 图表展示区域
         if (this.statisticsList.length > 0) {
-          if (this.selectedChartType === "bar") {
-            this.buildBarChart()
-          } else {
-            this.buildPieChart()
-          }
+          this.buildBarChart()
         } else {
           this.buildEmptyState()
         }
@@ -227,34 +215,6 @@ export struct StatisticsView {
   }
 
   @Builder
-  buildChartToggle() {
-    Row() {
-      Button("柱状图")
-        .type(ButtonType.Normal)
-        .backgroundColor(this.selectedChartType === "bar" ? "#93B5CF" : Color.Transparent)
-        .fontColor(this.selectedChartType === "bar" ? Color.White : Color.Black)
-        .onClick(() => {
-          this.selectedChartType = "bar";
-        })
-        .flexGrow(1)
-
-      Button("饼图")
-        .type(ButtonType.Normal)
-        .backgroundColor(this.selectedChartType === "pie" ? "#93B5CF" : Color.Transparent)
-        .fontColor(this.selectedChartType === "pie" ? Color.White : Color.Black)
-        .onClick(() => {
-          this.selectedChartType = "pie";
-        })
-        .flexGrow(1)
-    }
-    .width('100%')
-    .height(40)
-    .margin({ bottom: 12 })
-    .borderRadius(8)
-    .border({ width: 1, color: Color.Gray })
-  }
-
-  @Builder
   buildBarChart() {
     Column() {
       Text("复制次数统计")
@@ -262,81 +222,57 @@ export struct StatisticsView {
         .fontWeight(FontWeight.Bold)
         .margin({ bottom: 16 })
 
-      // 使用Column和Row模拟柱状图
-      Column() {
-        ForEach(this.statisticsList.slice(0, 10), (item: ICopyStat) => {
-          Column() {
-            Row() {
-              Text(item.alias)
-                .fontSize(12)
-                .width('30%')
-                .textOverflow({ overflow: TextOverflow.Ellipsis })
-                .maxLines(1)
-
-              Stack() {
-                Row()
-                  .width(`${(item.count / this.maxCount) * 100}%`)
-                  .height(24)
-                  .backgroundColor("#93B5CF")
-                  .borderRadius(4)
-
-                Row() {
-                  Text(item.count.toString())
-                    .fontSize(12)
-                    .fontColor(Color.White)
-                }
-                .width('100%')
-                .justifyContent(FlexAlign.Start)
-                .padding({ left: 8 })
-              }
-              .width('70%')
-              .height(24)
-            }
-            .width('100%')
-            .height(32)
-            .margin({ bottom: 8 })
-          }
-        }, (item: ICopyStat) => item.alias)
-      }
-      .width('100%')
-    }
-    .width('100%')
-    .padding(16)
-    .margin({ bottom: 12 })
-    .borderRadius(12)
-    .backgroundColor(Color.White)
-  }
-
-  @Builder
-  buildPieChart() {
-    Column() {
-      Text("复制次数占比")
-        .fontSize(18)
-        .fontWeight(FontWeight.Bold)
-        .margin({ bottom: 16 })
-
-      // 使用Progress组件模拟饼图
+      // 使用Column和Row构建柱状图
       Column() {
         ForEach(this.statisticsList.slice(0, 10), (item: ICopyStat) => {
           Row() {
-            Text(item.alias)
-              .fontSize(12)
-              .width('30%')
-              .textOverflow({ overflow: TextOverflow.Ellipsis })
-              .maxLines(1)
+            // 标题列
+            Column() {
+              Text(item.alias)
+                .fontSize(14)
+                .fontWeight(FontWeight.Medium)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+                .maxLines(1)
+            }
+            .width('30%')
+            .alignItems(HorizontalAlign.Start)
+            .justifyContent(FlexAlign.Center)
 
-            Progress({ value: item.count, total: this.totalCopyCount, type: ProgressType.Linear })
-              .width('60%')
-              .height(20)
-              .color("#93B5CF")
+            // 柱状图列
+            Column() {
+              Stack({ alignContent: Alignment.End }) {
+                // 背景条
+                Row()
+                  .width('100%')
+                  .height(32)
+                  .backgroundColor('#F5F5F5')
+                  .borderRadius(16)
 
-            Text(`${((item.count / this.totalCopyCount) * 100).toFixed(1)}%`)
-              .fontSize(12)
-              .width('10%')
-              .textAlign(TextAlign.End)
+                // 数据条
+                Row()
+                  .width(`${(item.count / this.maxCount) * 100}%`)
+                  .height(32)
+                  .backgroundColor("#93B5CF")
+                  .borderRadius(16)
+                  .animation({
+                    duration: 500,
+                    curve: Curve.EaseOut
+                  })
+
+                // 数值标签
+                Text(item.count.toString())
+                  .fontSize(14)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor(Color.White)
+                  .margin({ right: 12 })
+              }
+              .width('100%')
+              .height(32)
+            }
+            .width('70%')
           }
           .width('100%')
-          .height(32)
+          .height(48)
           .margin({ bottom: 8 })
         }, (item: ICopyStat) => item.alias)
       }
@@ -347,6 +283,51 @@ export struct StatisticsView {
     .margin({ bottom: 12 })
     .borderRadius(12)
     .backgroundColor(Color.White)
+  }
+
+  @State progressAnimation: number = 0;
+  @State currentProgressItem: ICopyStat | null = null;
+  @State private animationTimer: number = -1;
+
+  aboutToAppear(): void {
+    // 加载统计数据
+    this.loadStatistics();
+    
+    // 如果有数据，启动动画
+    if (this.statisticsList.length > 0) {
+      this.currentProgressItem = this.statisticsList[0];
+      this.startProgressAnimation();
+    }
+  }
+
+  private startProgressAnimation(): void {
+    const ANIMATION_DURATION = 3000; // 3秒一个循环
+    const ANIMATION_STEP = 16; // 约60fps
+    const startTime = Date.now();
+
+    // 清除可能存在的旧定时器
+    if (this.animationTimer !== -1) {
+      clearTimeout(this.animationTimer);
+    }
+
+    const updateProgress = () => {
+      const currentTime = Date.now();
+      const elapsed = currentTime - startTime;
+      
+      if (elapsed < ANIMATION_DURATION) {
+        this.progressAnimation = (elapsed / ANIMATION_DURATION) * 100;
+        this.animationTimer = setTimeout(updateProgress, ANIMATION_STEP);
+      } else {
+        // 一个循环结束，切换到下一个项目
+        const currentIndex = this.statisticsList.findIndex(item => item === this.currentProgressItem);
+        const nextIndex = (currentIndex + 1) % Math.min(this.statisticsList.length, 10);
+        this.currentProgressItem = this.statisticsList[nextIndex];
+        this.progressAnimation = 0;
+        this.animationTimer = setTimeout(() => this.startProgressAnimation(), 100);
+      }
+    };
+
+    updateProgress();
   }
 
   @Builder
