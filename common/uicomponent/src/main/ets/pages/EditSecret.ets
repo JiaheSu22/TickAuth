@@ -110,10 +110,11 @@ export struct CustomDialog_editSecret {
         .margin({ top: $r('app.float.CustomDialog_Warning_TextInput_margin') })
         .enterKeyType(EnterKeyType.Done)
         .onChange(async (input) => {
-          if (input) {
-            this.secret = input;
+          if (input && input.trim().length > 0) {
+            this.secret = input.trim();
+            this.isConfirm_secret = true;
           } else {
-            this.isConfirm_secret = false
+            this.isConfirm_secret = false;
           }
         })
         .width(Constants.CUSTOMDIALOG_WARNING_TEXT_WIDTH);
@@ -205,6 +206,15 @@ export struct CustomDialog_editSecret {
     Row() {
       Button("确定", { type: ButtonType.Normal })
         .onClick(async () => {
+          // 首先检查密钥是否为空
+          if (!this.secret || this.secret.trim().length === 0) {
+            promptAction.showToast({
+              message: "请输入密钥，密钥不能为空",
+              duration: 2000
+            });
+            return;
+          }
+
           // 校验密钥格式（RFC 4648 Base32，支持 RFC 6238 常见 32 字符等）
           try {
             Base32.decodeToBase32(this.secret);

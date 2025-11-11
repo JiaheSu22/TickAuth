@@ -5,6 +5,10 @@
       "value": "30.0"
     },
     {
+      "name": "UserAuthView_Image_size",
+      "value": "230"
+    },
+    {
       "name": "BorderRadius",
       "value": "16.0"
     },

@@ -5,6 +5,14 @@
       "value": "module description"
     },
     {
+      "name": "UserAuth_title",
+      "value": "请进行身份认证"
+    },
+    {
+      "name": "UserAuthView_button",
+      "value": "进行身份认证以进入"
+    },
+    {
       "name": "EntryAbility_desc",
       "value": "description"
     },
@@ -30,7 +38,7 @@
     },
     {
       "name": "Disclaimer_PrivacyPolicyStatement_url",
-      "value": "https://agreement-drcn.hispace.dbankcloud.cn/index.html?lang=zh&agreementId=1554645211815096704"
+      "value": " "
     },
     {
       "name": "Disclaimer_PrivacyPolicyStatement_title",
